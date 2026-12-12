@@ -137,8 +137,8 @@ export async function bootEditor(root) {
   (async () => {
     const q = new URLSearchParams(location.search);
     try {
-      if (q.get('proposalUrl')) proposal = await (await fetch(q.get('proposalUrl'))).json();
-      else if (q.get('proposal') && getHass()) {
+      // csdyn: ?proposalUrl= (fetch any URL from the query string) removed.
+      if (q.get('proposal') && getHass()) {
         const cfg = await getHass().callWS({ type: 'lovelace/config', url_path: 'house3d-scans' });
         proposal = (cfg.jobs || []).find((j) => j.id === q.get('proposal'))?.proposal || null;
       }

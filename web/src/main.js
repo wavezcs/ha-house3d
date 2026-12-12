@@ -2,7 +2,6 @@ import { loadRawConfig, normalize, isLinked } from './config.js';
 import { createStore } from './store.js';
 import { createWorld } from './three/world.js';
 import { createPanel } from './ui/panel.js';
-import { createAgent } from './agent/tools.js';
 import { h, openMenu } from './ui/dom.js';
 import { phoneLayout, sameLayout } from './ui/layout.js';
 import { createPullUp } from './ui/pullup.js';
@@ -288,20 +287,7 @@ async function boot() {
     else if (store.lightCfg.has(id)) panel.openSheet({ kind: 'light', id });
     else if (config.rooms.some((r) => r.id === id)) { panel.closeSheet(); panel.selectRoom(id); }
   };
-  // AI Access: an AI assistant's requests are run here, where the state of every device lives.
-  const agent = createAgent({
-    store, config, raw,
-    render: (room) => renderShot(config, store, room),
-    onAction: ({ client, summary }) => { if (summary) panel.toast(summary, client || 'AI'); },
-  });
-  incoming.agent = async (request) => {
-    store.source = request.client || 'AI'; // the other views say who made the change
-    try {
-      return JSON.stringify(await agent.handle(request));
-    } finally {
-      store.source = null;
-    }
-  };
+  // csdyn: AI Access (house-control's native-shell MCP gateway) removed; nothing may drive the home through window.house.agent.
   incoming.agentLive = (live) => panel.setAgentLive(Boolean(live));
   panel.setAgentLive(Boolean(window.__HOUSE_BOOT__?.agentLive));
   // 'on', 'off' or 'needsApproval' (switched on, waiting to be allowed in System Settings).
@@ -406,8 +392,6 @@ if (mode === 'editor') {
 } else if (mode === 'scan') {
   document.documentElement.classList.add('mode-scan');
   import('./scan/scan.js').then((m) => m.bootScan(app)).catch((e) => fatal('Scan page failed to start', e));
-} else if (mode === 'agent') {
-  import('./agent/console.js').then((m) => m.bootConsole(app)).catch((e) => fatal('AI Access failed to start', e));
 } else if (mode === 'island') {
   document.documentElement.classList.add('mode-island');
   import('./island/island.js').then((m) => m.bootIsland(app)).catch((e) => console.error(e));

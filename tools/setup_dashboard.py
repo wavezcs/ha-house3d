@@ -12,6 +12,8 @@ environment and never written anywhere.
 """
 import base64, json, os, pathlib, re, socket, ssl, struct, sys, urllib.parse
 
+# csdyn: /house-3d is the floor3d dashboard, so this one lives at /house-3d-live
+DASH = os.environ.get("HOUSE3D_DASHBOARD", "house-3d-live")
 URL = os.environ.get("HASS_URL", "http://homeassistant.local:8123").rstrip("/")
 TOKEN = os.environ.get("HASS_TOKEN") or sys.exit("Set HASS_TOKEN (a long-lived access token) and HASS_URL.")
 DIST = pathlib.Path(__file__).resolve().parents[1] / "web" / "dist" / "index.html"
@@ -83,7 +85,7 @@ have = {d["url_path"] for d in w.call({"type": "lovelace/dashboards/list"})["res
 for path, title, icon, sidebar, admin in [
     ("house3d-data", "House 3D (plan storage)", "mdi:database", False, True),
     ("house3d-scans", "House 3D (scan jobs)", "mdi:camera", False, True),
-    ("house-3d", "House 3D", "mdi:home-floor-3", True, False),
+    (DASH, "House 3D Live", "mdi:home-floor-3", True, False),
 ]:
     if path not in have:
         r = w.call({"type": "lovelace/dashboards/create", "url_path": path, "title": title, "icon": icon,
@@ -91,5 +93,5 @@ for path, title, icon, sidebar, admin in [
         print(f"created {path}:", r.get("success"), r.get("error") or "")
 cfg = {"views": [{"title": "House", "path": "house", "type": "panel",
                   "cards": [{"type": "iframe", "url": f"/local/house3d/index.html?v={version}"}]}]}
-r = w.call({"type": "lovelace/config/save", "url_path": "house-3d", "config": cfg})
+r = w.call({"type": "lovelace/config/save", "url_path": DASH, "config": cfg})
 print("House 3D dashboard:", "ok" if r.get("success") else r.get("error"), f"(build {version})")
